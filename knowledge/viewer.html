@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 · Project map</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#173147;font:15px/1.5 system-ui,sans-serif}
+header{background:#142e40;color:white;padding:18px 3vw;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{letter-spacing:2px}header small{color:#b5e1dc}
+main{display:grid;grid-template-columns:230px minmax(490px,1fr) minmax(265px,25%);gap:22px;max-width:1660px;margin:auto;padding:24px 2vw}
+nav,aside{background:white;border:1px solid #d7e0de;border-radius:12px;padding:16px;align-self:start;max-height:85vh;overflow:auto}
+input,button,select{font:inherit;border:1px solid #cedad7;border-radius:6px;padding:9px;background:white;color:inherit;max-width:100%}input,select{width:100%;margin-bottom:10px}
+a{color:#086961}nav a{display:block;text-decoration:none;padding:7px 9px;border-radius:6px;color:#304758;font-size:14px}
+nav a:hover,nav .on{background:#e1f2ec;color:#035949}button{cursor:pointer;background:#086961;color:white;width:100%;border:none}
+h1{font:normal 34px Georgia;margin:8px 0}h2{font-size:17px;margin:10px 0}p{margin:10px 0 15px}
+label,.label{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px;color:#54716e}
+svg{display:block;width:100%;background:radial-gradient(#cedbd8 .85px,transparent 1px) 0 0/17px 17px;border-radius:10px}
+svg text{fill:#183746;font:15px system-ui}svg .edge{font:12px system-ui;fill:#31565a}
+svg a:hover rect,svg a:focus rect{stroke-width:3}aside a{display:block;overflow-wrap:anywhere;margin-top:14px;font-size:14px}aside small{display:block;color:#5b6c79}
+textarea{width:100%;height:150px;margin-top:12px}footer{color:#526875;font-size:13px;margin-top:14px}
+@media(max-width:1100px){main{grid-template-columns:220px 1fr}aside{grid-column:2}nav{grid-row:span 2}}
+@media(max-width:740px){main{display:block}nav{max-height:206px;margin-bottom:22px}aside{margin-top:16px}header small{display:none}svg{min-width:515px}.diagram{overflow:auto}}
+</style>
+<header><b>ESP32 / PROJECT MAP</b><small id="counts"></small><a style="color:white" href="#start">Overview</a></header>
+<main>
+<nav><label for="q">Find a topic or symbol</label><input type="search" id="q" placeholder="Try replay or plan">
+<select id="kind" aria-label="Filter by category"><option value="">All categories</option></select><div id="list"></div></nav>
+<section><div class="label" id="tag"></div><h1 id="title"></h1><p id="note"></p>
+<div class="diagram"><svg id="map" role="group" aria-label="Linked topics"></svg></div>
+<footer>Select a topic to follow its links. Read arrows from subject to object. Browser Back retraces your path. The graph is curated locally.</footer></section>
+<aside><button id="copy">Copy context for AI</button><textarea hidden id="context" aria-label="Context for AI"></textarea>
+<h2>Source references</h2><small>Paths start at the project root. Open code at the listed line in your editor.</small><div id="refs"></div></aside>
+</main>
+<script>
+const graph=/*GRAPH*/null;
+const $=id=>document.getElementById(id), byId=Object.fromEntries(graph.nodes.map(n=>[n.id,n]));
+const colors={"Overview":"#20465c","Research":"#725798","Firmware":"#2261a0","Tools":"#92601d","Evidence":"#087766","Next steps":"#a84b36"};
+const current=()=>byId[location.hash.slice(1)]||byId.start;
+$("counts").textContent=graph.nodes.length+" topics   /   "+graph.edges.length+" links   /   "+Object.keys(graph.sha256).length+" sources";
+for(const k of Object.keys(colors))$("kind").add(new Option(k,k));
+function list(){
+ const box=$("list");box.replaceChildren();
+ for(const n of graph.nodes){
+ if($("kind").value&&$("kind").value!==n.kind)continue;
+ if(!JSON.stringify(n).toLowerCase().includes($("q").value.trim().toLowerCase()))continue;
+ const a=document.createElement("a");a.href="#"+n.id;a.textContent=n.title;a.className=n===current()?"on":"";box.append(a)}
+ if(!box.children.length)box.textContent="No matches. Try a shorter search."}
+function draw(){
+ const n=current(), edges=graph.edges.filter(e=>[e.source,e.target].includes(n.id));
+ $("title").textContent=n.title;$("note").textContent=n.note;$("tag").textContent=n.kind+"  /  "+n.id;
+ $("copy").textContent="Copy context for AI";$("context").hidden=true;
+ const svg=$("map"),h=Math.max(220,edges.length*78+20),mid=h/2;
+ svg.setAttribute("viewBox","0 0 632 "+h);svg.replaceChildren();
+ function shape(t,props,parent=svg,text=""){
+ const s=document.createElementNS("http://www.w3.org/2000/svg",t);
+ for(const [k,v] of Object.entries(props))s.setAttribute(k,v);s.textContent=text;parent.append(s);return s}
+ function box(x,y,item,root){
+ const c=colors[item.kind],a=shape("a",{href:"#"+item.id});
+ shape("rect",{x,y:y-27,width:202,height:54,rx:10,fill:root?c:"white",stroke:c},a);
+ const text=shape("text",{x:x+101,y:y+5,"text-anchor":"middle"},a,item.title);
+ if(root)text.style.fill="white"}
+ const lines=["Explain this ESP32 topic using the referenced local files. Distinguish measured evidence, model assumptions and open questions.",n.title,n.note];
+ edges.forEach((e,i)=>{
+ const out=e.source===n.id,peer=byId[out?e.target:e.source],y=(h-edges.length*78)/2+i*78+39;
+ shape("path",{d:"M208 "+mid+" C260 "+mid+" 230 "+y+" 282 "+y+" H424",stroke:"#739796",fill:"none","stroke-width":1.5});
+ shape("path",{d:out?"M415 "+(y-5)+" l9 5 -9 5Z":"M293 "+(y-5)+" l-9 5 9 5Z",fill:"#39665f"});
+ shape("text",{x:351,y:y-8,"text-anchor":"middle",class:"edge"},svg,e.relation.replaceAll("_"," "));
+ box(424,y,peer,false);
+ lines.push(byId[e.source].title+" → "+e.relation+" → "+byId[e.target].title+" | "+peer.note+" ["+peer.sources[0].path+"]")});
+ box(6,mid,n,true);
+ $("refs").replaceChildren();
+ for(const r of n.sources){
+ const a=document.createElement("a");a.href="../"+r.path;a.target="_blank";a.rel="noopener";a.textContent=r.path;$("refs").append(a);
+ if(r.symbol){const s=document.createElement("small");s.textContent=r.symbol+" · line "+r.line;$("refs").append(s)}
+ lines.push(r.path+(r.symbol?":"+r.line+" "+r.symbol:""))}
+ $("context").value=lines.join("\n");list()}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("context").value);$("copy").textContent="Copied"}catch{$("context").hidden=false;$("context").select();$("copy").textContent="Select and copy below"}};
+$("q").oninput=list;$("kind").onchange=list;window.onhashchange=draw;draw();
+</script></html>

@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 · Project map</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#173147;font:15px/1.5 system-ui,sans-serif}
+header{background:#142e40;color:white;padding:18px 3vw;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{letter-spacing:2px}header small{color:#b5e1dc}
+main{display:grid;grid-template-columns:230px minmax(490px,1fr) minmax(265px,25%);gap:22px;max-width:1660px;margin:auto;padding:24px 2vw}
+nav,aside{background:white;border:1px solid #d7e0de;border-radius:12px;padding:16px;align-self:start;max-height:85vh;overflow:auto}
+input,button,select{font:inherit;border:1px solid #cedad7;border-radius:6px;padding:9px;background:white;color:inherit;max-width:100%}input,select{width:100%;margin-bottom:10px}
+a{color:#086961}nav a{display:block;text-decoration:none;padding:7px 9px;border-radius:6px;color:#304758;font-size:14px}
+nav a:hover,nav .on{background:#e1f2ec;color:#035949}button{cursor:pointer;background:#086961;color:white;width:100%;border:none}
+h1{font:normal 34px Georgia;margin:8px 0}h2{font-size:17px;margin:10px 0}p{margin:10px 0 15px}
+label,.label{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px;color:#54716e}
+svg{display:block;width:100%;background:radial-gradient(#cedbd8 .85px,transparent 1px) 0 0/17px 17px;border-radius:10px}
+svg text{fill:#183746;font:15px system-ui}svg .edge{font:12px system-ui;fill:#31565a}
+svg a:hover rect,svg a:focus rect{stroke-width:3}aside a{display:block;overflow-wrap:anywhere;margin-top:14px;font-size:14px}aside small{display:block;color:#5b6c79}
+textarea{width:100%;height:150px;margin-top:12px}footer{color:#526875;font-size:13px;margin-top:14px}
+@media(max-width:1100px){main{grid-template-columns:220px 1fr}aside{grid-column:2}nav{grid-row:span 2}}
+@media(max-width:740px){main{display:block}nav{max-height:206px;margin-bottom:22px}aside{margin-top:16px}header small{display:none}svg{min-width:515px}.diagram{overflow:auto}}
+</style>
+<header><b>ESP32 / PROJECT MAP</b><small id="counts"></small><a style="color:white" href="#start">Overview</a></header>
+<main>
+<nav><label for="q">Find a topic or symbol</label><input type="search" id="q" placeholder="Try replay or plan">
+<select id="kind" aria-label="Filter by category"><option value="">All categories</option></select><div id="list"></div></nav>
+<section><div class="label" id="tag"></div><h1 id="title"></h1><p id="note"></p>
+<div class="diagram"><svg id="map" role="group" aria-label="Linked topics"></svg></div>
+<footer>Select a topic to follow its links. Read arrows from subject to object. Browser Back retraces your path. The graph is curated locally.</footer></section>
+<aside><button id="copy">Copy context for AI</button><textarea hidden id="context" aria-label="Context for AI"></textarea>
+<h2>Source references</h2><small>Paths start at the project root. Open code at the listed line in your editor.</small><div id="refs"></div></aside>
+</main>
+<script>
+const graph={
+  "version": 1,
+  "origin": "Local curated ESP32 map",
+  "nodes": [
+    {
+      "id": "start",
+      "title": "ESP32 telemetry",
+      "kind": "Overview",
+      "note": "Can the master authenticate a sensor and release a reading before it gets too old? Start with the design, then follow the firmware to the measurements.",
+      "sources": [
+        {
+          "path": "REPORT.md"
+        },
+        {
+          "path": "TESTING.md"
+        },
+        {
+          "path": "AGENTS.md"
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "title": "Literature survey",
+      "kind": "Research",
+      "note": "Six direct ESP-NOW studies and nine adjacent studies. The bounded search supports a research question, not a priority claim.",
+      "sources": [
+        {
+          "path": "research/review.md"
+        },
+        {
+          "path": "research/evidence.md"
+        },
+        {
+          "path": "research/search-log.md"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Protocol v1.1",
+      "kind": "Research",
+      "note": "The design specifies mutual authentication, protected datagrams and time evidence. The lab implements a subset. Older v1 documents are historical.",
+      "sources": [
+        {
+          "path": "research/v1.1/protocol.md"
+        },
+        {
+          "path": "research/v1.1/operations.md"
+        },
+        {
+          "path": "research/v1.1/conformance.md"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "title": "Formal checks",
+      "kind": "Research",
+      "note": "Eight abstract models. The saved verification record reports 29 expected query results. Scope excludes a full proof of concurrent firmware.",
+      "sources": [
+        {
+          "path": "research/v1.1/verification/README.md"
+        },
+        {
+          "path": "research/v1.1/verification/agreement.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/freshness.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/handoff.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/isolation.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/recovery.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/renewal.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/replay.smt2"
+        },
+        {
+          "path": "research/v1.1/verification/retry.smt2"
+        }
+      ]
+    },
+    {
+      "id": "theory",
+      "title": "Freshness proof",
+      "kind": "Research",
+      "note": "Relate sensor elapsed time to the master's challenge interval using conservative clock bounds. Check assumptions before interpreting a release.",
+      "sources": [
+        {
+          "path": "research/foundation.md"
+        },
+        {
+          "path": "research/validation.md"
+        },
+        {
+          "path": "REPORT.md"
+        }
+      ]
+    },
+    {
+      "id": "crypto",
+      "title": "Suite 4 probe",
+      "kind": "Evidence",
+      "note": "The compatibility probe used both peers in QEMU. Its trace is emulator evidence.",
+      "sources": [
+        {
+          "path": "compatibility/README.md"
+        },
+        {
+          "path": "compatibility/main/probe.c"
+        },
+        {
+          "path": "compatibility/results.md"
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "Transport controls",
+      "kind": "Firmware",
+      "note": "Compare Wi-Fi UDP and ESP-NOW. The rotating-code experiment uses a common trial seed and defaults to ten seconds. It cannot authenticate individual payloads.",
+      "sources": [
+        {
+          "path": "baseline/main/baseline.c"
+        },
+        {
+          "path": "baseline/run_pair.py",
+          "symbol": "main",
+          "line": 64
+        },
+        {
+          "path": "baseline/results/comparison.csv"
+        },
+        {
+          "path": "baseline/results/security.csv"
+        }
+      ]
+    },
+    {
+      "id": "flash",
+      "title": "Flash and enroll",
+      "kind": "Tools",
+      "note": "The normal image accepts either role. Trusted USB enrollment assigns identities after boot. Verify ports before running hardware commands.",
+      "sources": [
+        {
+          "path": "FLASHING.md"
+        },
+        {
+          "path": "v11/README.md"
+        },
+        {
+          "path": "v11/run.py",
+          "symbol": "reset",
+          "line": 45
+        },
+        {
+          "path": "v11/run.py",
+          "symbol": "arm",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "ESP-NOW radio",
+      "kind": "Firmware",
+      "note": "Initialize the channel, enroll peer keys, route frames to queues and start the protocol. Authentication decisions happen after driver delivery.",
+      "sources": [
+        {
+          "path": "v11/main/radio.c",
+          "symbol": "app_main",
+          "line": 92
+        },
+        {
+          "path": "v11/main/lab.h"
+        },
+        {
+          "path": "v11/main/CMakeLists.txt"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "title": "Mutual handshake",
+      "kind": "Firmware",
+      "note": "EDHOC verifies peer credentials and derives session keys. Each sensor has its own identity.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "profile",
+          "line": 666
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "attempt_session",
+          "line": 627
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "credentials",
+          "line": 167
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "handshake",
+          "line": 223
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "derive",
+          "line": 196
+        }
+      ]
+    },
+    {
+      "id": "sensor",
+      "title": "Sensor loop",
+      "kind": "Firmware",
+      "note": "Send signed-session telemetry and track up to four pending authenticated receipts. A matched receipt can carry a refusal.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "sensor_loop",
+          "line": 500
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "seal",
+          "line": 320
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "send_frame",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "id": "master",
+      "title": "Master loop",
+      "kind": "Firmware",
+      "note": "Authenticate the incoming record and evaluate the sample before releasing it. Count releases separately from replies.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "master_loop",
+          "line": 421
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "process_sample",
+          "line": 378
+        }
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Record verification",
+      "kind": "Firmware",
+      "note": "Check framing, session and ChaCha20-Poly1305 tag before the replay window check. A damaged tag cannot advance the window.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "open_record",
+          "line": 329
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "fresh",
+          "line": 296
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "commit",
+          "line": 300
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "title": "34 ms release gate",
+      "kind": "Firmware",
+      "note": "Check the timing token and sample sequence, then compute the upper age bound again at release. The receipt deadline is separate.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "process_sample",
+          "line": 378
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "age",
+          "line": 287
+        }
+      ]
+    },
+    {
+      "id": "renew",
+      "title": "Anchor renewal",
+      "kind": "Firmware",
+      "note": "Plan the challenge horizon. The default lab horizon is 834.749 ms. The bench also supports 400 ms for comparison.",
+      "sources": [
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "plan",
+          "line": 279
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "challenge",
+          "line": 364
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "title": "Hardware runner",
+      "kind": "Tools",
+      "note": "Finite trials reset and provision both boards. The bench variant records additional timing and resource counters.",
+      "sources": [
+        {
+          "path": "v11/run.py",
+          "symbol": "trial",
+          "line": 92
+        },
+        {
+          "path": "v11/bench.py",
+          "symbol": "run_pair",
+          "line": 87
+        },
+        {
+          "path": "v11/bench.py",
+          "symbol": "metrics",
+          "line": 17
+        },
+        {
+          "path": "v11/bench.defaults"
+        },
+        {
+          "path": "v11/main/profile.c",
+          "symbol": "snapshot",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live dashboard",
+      "kind": "Tools",
+      "note": "LIVE.cmd starts USB collection and a local browser service. Ports must be free. The live page shows recent activity. Bench CPU results require completed runs.",
+      "sources": [
+        {
+          "path": "LIVE.cmd"
+        },
+        {
+          "path": "STOP-LIVE.cmd"
+        },
+        {
+          "path": "dashboard/live.py",
+          "symbol": "enroll",
+          "line": 147
+        },
+        {
+          "path": "dashboard/live.py",
+          "symbol": "reader",
+          "line": 92
+        },
+        {
+          "path": "dashboard/live.py",
+          "symbol": "Monitor",
+          "line": 27
+        },
+        {
+          "path": "dashboard/live.html"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "Recorded dashboard",
+      "kind": "Tools",
+      "note": "Build an offline view of archived trials. Choose bench50 to inspect the instrumented measurements.",
+      "sources": [
+        {
+          "path": "dashboard/index.html"
+        },
+        {
+          "path": "dashboard/build.py",
+          "symbol": "data",
+          "line": 18
+        },
+        {
+          "path": "dashboard/template.html"
+        },
+        {
+          "path": "dashboard/check.py"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Host checks",
+      "kind": "Tools",
+      "note": "Verify paired UART summaries, dashboard consistency, enrollment behavior and comparison logic without flashing hardware.",
+      "sources": [
+        {
+          "path": "v11/test_results.py"
+        },
+        {
+          "path": "dashboard/test_live.py"
+        },
+        {
+          "path": "dashboard/check.py"
+        },
+        {
+          "path": "baseline/test_run_pair.py"
+        },
+        {
+          "path": "baseline/test_udp_sensor.py"
+        },
+        {
+          "path": "baseline/test_compare.py"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "title": "50 Hz results",
+      "kind": "Evidence",
+      "note": "Three short normal runs released and matched 1,500/1,500. Mean scheduled CPU was 8.47% master and 9.24% sensor. Minimum free heap was 174,404 and 174,460 bytes.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/results/bench50/metrics.csv"
+        },
+        {
+          "path": "v11/results/repeats/normal/metrics.csv"
+        },
+        {
+          "path": "v11/results/bench50/image.log"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "title": "Clock drift trials",
+      "kind": "Evidence",
+      "note": "Signed elapsed-time scaling at ±1,000 ppm passed 200/200 per direction. At -50,000 ppm 117/200 released, at +50,000 ppm 183/200. Oscillators were not calibrated.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/results/bench50/metrics.csv"
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "title": "Rejection controls",
+      "kind": "Evidence",
+      "note": "Eleven altered tags and eleven duplicates were rejected. No rejections in 1,500 normal readings. Small controlled samples cannot establish field error rates.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/results/bench50/tamper.master.log"
+        },
+        {
+          "path": "v11/results/repeats/control0/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control1/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control2/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control3/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control4/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control5/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control6/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control7/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control8/runs.csv"
+        },
+        {
+          "path": "v11/results/repeats/control9/runs.csv"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "title": "100 Hz window",
+      "kind": "Evidence",
+      "note": "Two and four outstanding replies completed short trials. The longer capture recorded six sensor misses. The lab default is four.",
+      "sources": [
+        {
+          "path": "REPORT.md"
+        },
+        {
+          "path": "v11/results/final-w4/runs.csv"
+        },
+        {
+          "path": "dashboard/captures/20261216-044723-normal-100Hz-w4.csv"
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "title": "Session recovery",
+      "kind": "Evidence",
+      "note": "Live mode can recover from withheld replies in the same boot. Paired RTS reset required host reenrollment and delivered 100/100. Supply removal remains open.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/bench.py",
+          "symbol": "interrupt_pair",
+          "line": 45
+        },
+        {
+          "path": "v11/results/bench50/interruption.log"
+        },
+        {
+          "path": "v11/results/bench50/restart.master.log"
+        },
+        {
+          "path": "dashboard/captures/20261216-044638-outage-10Hz-w4.csv"
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "title": "Renewal costs",
+      "kind": "Evidence",
+      "note": "The calculated schedule used 12 renewals versus 29 early renewals per 500 readings. Application bytes fell 4.58%. Electrical energy was not measured.",
+      "sources": [
+        {
+          "path": "research/scheduling.md"
+        },
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/results/bench50/metrics.csv"
+        },
+        {
+          "path": "v11/results/repeats/early/metrics.csv"
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "title": "Four source labels",
+      "kind": "Evidence",
+      "note": "100 releases per label on one radio and session. This tests multiplexed values, without independent sensor contention.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "v11/results/bench50/streams.master.log"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Open experiments",
+      "kind": "Next steps",
+      "note": "Priorities include long-duration tests, actual power loss, metered energy, external time calibration and independent physical sensors. Keep synthetic and hardware results distinct.",
+      "sources": [
+        {
+          "path": "BENCH.md"
+        },
+        {
+          "path": "research/v1.1/conformance.md"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "start",
+      "relation": "explains",
+      "target": "design"
+    },
+    {
+      "source": "start",
+      "relation": "runs_on",
+      "target": "radio"
+    },
+    {
+      "source": "start",
+      "relation": "operated_by",
+      "target": "live"
+    },
+    {
+      "source": "start",
+      "relation": "measured_in",
+      "target": "bench"
+    },
+    {
+      "source": "start",
+      "relation": "next",
+      "target": "open"
+    },
+    {
+      "source": "start",
+      "relation": "compared_with",
+      "target": "baseline"
+    },
+    {
+      "source": "survey",
+      "relation": "motivates",
+      "target": "design"
+    },
+    {
+      "source": "survey",
+      "relation": "motivates",
+      "target": "theory"
+    },
+    {
+      "source": "survey",
+      "relation": "motivates",
+      "target": "energy"
+    },
+    {
+      "source": "design",
+      "relation": "modeled_by",
+      "target": "model"
+    },
+    {
+      "source": "design",
+      "relation": "uses",
+      "target": "theory"
+    },
+    {
+      "source": "design",
+      "relation": "implemented_by",
+      "target": "session"
+    },
+    {
+      "source": "design",
+      "relation": "implemented_by",
+      "target": "master"
+    },
+    {
+      "source": "design",
+      "relation": "implemented_by",
+      "target": "sensor"
+    },
+    {
+      "source": "design",
+      "relation": "probed_by",
+      "target": "crypto"
+    },
+    {
+      "source": "theory",
+      "relation": "implemented_by",
+      "target": "age"
+    },
+    {
+      "source": "theory",
+      "relation": "checked_by",
+      "target": "model"
+    },
+    {
+      "source": "flash",
+      "relation": "provisions",
+      "target": "radio"
+    },
+    {
+      "source": "flash",
+      "relation": "documents",
+      "target": "baseline"
+    },
+    {
+      "source": "radio",
+      "relation": "starts",
+      "target": "session"
+    },
+    {
+      "source": "session",
+      "relation": "activates",
+      "target": "sensor"
+    },
+    {
+      "source": "session",
+      "relation": "activates",
+      "target": "master"
+    },
+    {
+      "source": "session",
+      "relation": "derives_keys_for",
+      "target": "replay"
+    },
+    {
+      "source": "session",
+      "relation": "recovery_evidence",
+      "target": "reset"
+    },
+    {
+      "source": "sensor",
+      "relation": "sends_to",
+      "target": "master"
+    },
+    {
+      "source": "sensor",
+      "relation": "evaluated_by",
+      "target": "window"
+    },
+    {
+      "source": "sensor",
+      "relation": "evaluated_by",
+      "target": "scale"
+    },
+    {
+      "source": "master",
+      "relation": "verifies_with",
+      "target": "replay"
+    },
+    {
+      "source": "master",
+      "relation": "gates_with",
+      "target": "age"
+    },
+    {
+      "source": "master",
+      "relation": "schedules",
+      "target": "renew"
+    },
+    {
+      "source": "age",
+      "relation": "tested_by",
+      "target": "clock"
+    },
+    {
+      "source": "age",
+      "relation": "depends_on",
+      "target": "renew"
+    },
+    {
+      "source": "replay",
+      "relation": "tested_by",
+      "target": "negative"
+    },
+    {
+      "source": "renew",
+      "relation": "evaluated_by",
+      "target": "energy"
+    },
+    {
+      "source": "runner",
+      "relation": "provisions",
+      "target": "radio"
+    },
+    {
+      "source": "runner",
+      "relation": "records",
+      "target": "bench"
+    },
+    {
+      "source": "runner",
+      "relation": "records",
+      "target": "negative"
+    },
+    {
+      "source": "runner",
+      "relation": "records",
+      "target": "reset"
+    },
+    {
+      "source": "runner",
+      "relation": "checked_by",
+      "target": "tests"
+    },
+    {
+      "source": "live",
+      "relation": "enrolls",
+      "target": "radio"
+    },
+    {
+      "source": "live",
+      "relation": "captures",
+      "target": "window"
+    },
+    {
+      "source": "live",
+      "relation": "captures",
+      "target": "reset"
+    },
+    {
+      "source": "live",
+      "relation": "checked_by",
+      "target": "tests"
+    },
+    {
+      "source": "archive",
+      "relation": "displays",
+      "target": "bench"
+    },
+    {
+      "source": "archive",
+      "relation": "displays",
+      "target": "baseline"
+    },
+    {
+      "source": "archive",
+      "relation": "checked_by",
+      "target": "tests"
+    },
+    {
+      "source": "bench",
+      "relation": "includes",
+      "target": "clock"
+    },
+    {
+      "source": "bench",
+      "relation": "includes",
+      "target": "scale"
+    },
+    {
+      "source": "bench",
+      "relation": "includes",
+      "target": "energy"
+    },
+    {
+      "source": "bench",
+      "relation": "includes",
+      "target": "negative"
+    },
+    {
+      "source": "bench",
+      "relation": "reproduced_by",
+      "target": "runner"
+    },
+    {
+      "source": "open",
+      "relation": "limited_by",
+      "target": "scale"
+    },
+    {
+      "source": "open",
+      "relation": "limited_by",
+      "target": "reset"
+    },
+    {
+      "source": "open",
+      "relation": "limited_by",
+      "target": "energy"
+    },
+    {
+      "source": "open",
+      "relation": "limited_by",
+      "target": "clock"
+    }
+  ],
+  "sha256": {
+    "REPORT.md": "77bc5bf6aff2d9977cb57af41368ea8f62844ab6421e066a4b332b17da141f64",
+    "TESTING.md": "b374b8e49f25faea5a1cb60f913c0c8cb5fea6f40ff7d32e512b595dbabb6dec",
+    "AGENTS.md": "080f08e43de54204b6280db1c5d9e48b1b9d76660f3b4507f1f7d9cf1e7394c0",
+    "research/review.md": "658543eb842e56572102d0a512ec20baf5922b5dda1368599b06821f638d3097",
+    "research/evidence.md": "19bba1bbc7677c94a415964c71994a3b6c7322e91ba57121a7f775e09d6ef0e6",
+    "research/search-log.md": "ee36b30f03a2d8bfd842c2de02244deca152e43e08af8ab66b85055176301f49",
+    "research/v1.1/protocol.md": "9a8f205d77c1065a8c12450cec86024e98ace612feca8598ce3f5e1ee81f504a",
+    "research/v1.1/operations.md": "273e7901118a88dd625298ef162c85d827b5ab6338c0c68de68b80b3614ada3b",
+    "research/v1.1/conformance.md": "7b6fff7e08e32250dcb15c1b3c20a363ce06ef10e5154c0616998140d85b6d85",
+    "research/v1.1/verification/README.md": "cfeaeec1ea8ee22d675630f74e0f46a432c4f476eb3206d05a101cea950db9ce",
+    "research/v1.1/verification/agreement.smt2": "f98b032b93876fb9ca8499dc91e4cd734a467231aa16393033e2e9fa21c78ecf",
+    "research/v1.1/verification/freshness.smt2": "c12425378e8386b5d478bcede2b8aa6d77d7ee9621305e3038e2feaef15125ae",
+    "research/v1.1/verification/handoff.smt2": "9b2791c691619e3e4312279ea572859261cc76aa247ffef048f49d08229ab32b",
+    "research/v1.1/verification/isolation.smt2": "b4217a3418b0c330a773fd274aafeb747b7d70a2f4ed14d08d10296e7ef5a7b7",
+    "research/v1.1/verification/recovery.smt2": "297c473d5f30705d19bcb326a14fa959b67e7a7d01c27882b6c1edafe4b2a6ad",
+    "research/v1.1/verification/renewal.smt2": "17ff9247e25eff22e233837146cc952e5952d2d28e357f839a7750d7c6134481",
+    "research/v1.1/verification/replay.smt2": "a70fd4c8820f0c25d3a8db50c276ea317c44bdbd1741854f94537f95112124c1",
+    "research/v1.1/verification/retry.smt2": "f3d2a4cdef05908b1e32909634689f1c75cc3d117731d350bcd7c7624b0f0d50",
+    "research/foundation.md": "aef9e7317e4e162b0e5ed016be1ef2563a7d284db18b5c7c984bce0b44a57439",
+    "research/validation.md": "cf3ca0f82f896577c3f3e55d018b6d985ce31e809d48f7997949966568544eca",
+    "compatibility/README.md": "a14792b74779cd5db32423f650264f0f2c9d1bfe94aa892c0408d3ddfd5fc8a9",
+    "compatibility/main/probe.c": "a8deae6dfed9d358c9a87a1333fa416cfbdbe0d33a3c9f620204e2312607d706",
+    "compatibility/results.md": "19d00c4faf41a5dd3caf6ac7d8692e7aaf36457b56441bc9cb99a885c5a42253",
+    "baseline/main/baseline.c": "5abda44f65c08fd84eb74960cc05651299bf7716bd48331d7c7876d346aef2dc",
+    "baseline/run_pair.py": "5c397551c857f100c0b9639d3e92c79ecdf4fd2d9075659c640aa2f910e0d05f",
+    "baseline/results/comparison.csv": "2ef222b413ff571623c1380579bfb5060580c95ed9b0cb219217591859b575ab",
+    "baseline/results/security.csv": "1911585c4ac32f35eae2ec86894f59cc5811590a42622fae2af78b0704750d54",
+    "FLASHING.md": "b5715891ffa45f8ad9555146ed0b528b61425ac281e03b18bb266167933c9b8b",
+    "v11/README.md": "3e80fde402db77c290d93c4e23a2fd3f8e70c6d4a9685723d6be273c9846a6e0",
+    "v11/run.py": "120b6f6f42fa3d60b2c20142ab9bc0581e824695ad7762ce82917511ad4ad127",
+    "v11/main/radio.c": "174f27419e40fa3c1871a82cc6d9d2a53501eb730ef9b85b04f6f8faf0786370",
+    "v11/main/lab.h": "658a624d56972cdf9e98f55141a2b6fa850ce28b787446a9e62e8518e39186d6",
+    "v11/main/CMakeLists.txt": "f231419ffbfcda9ddfec8873486ed3dc8b432545f3f6ce3060e04612e6e6f451",
+    "v11/main/profile.c": "fb9702cdcf632f193ea26060e930f97be93f27c3f9a3048fa98fd2c49f0c231c",
+    "v11/bench.py": "6d49281fc452301a20b6016a8735a583d4b8ab661aeef6f9077e5e9828805fbe",
+    "v11/bench.defaults": "7463a3b1ed7e522c35dd3b5766f5aab818207f050dd49e6228a89e91ac3f9c00",
+    "LIVE.cmd": "55bf34695a75fb1ffd52a87c2a4af8727a178ffc2a4d594f75a36fa2a2da5409",
+    "STOP-LIVE.cmd": "70361cb2e8d72edb914a082478f7cba2e2201510c197e536abdba831a41f6ba9",
+    "dashboard/live.py": "e2ed46af6431caf1c3f0c2e81f0b753d50bd861051f9f613b43c6cb2ce66799d",
+    "dashboard/live.html": "ef55badcd94da08f69d973671b76aa2a3ed1ad6cc107e5ead970541a6852747f",
+    "dashboard/index.html": "e3d7d7ffcfbdc67f6206e9a59ae68175ba0347f5d6022323a5eafccf720e8989",
+    "dashboard/build.py": "188cff2495a1732a6e10b92a00f92bd03cd725f5ef6c2bfc893e2096f1bad34c",
+    "dashboard/template.html": "299902215038c77e630545f2bb4130ec8f714920f7f9aa3fda4ea20942c8899c",
+    "dashboard/check.py": "e27166b36e57ac542021fa9d8111c49918fa258375afdd8e6f186978cf98ac1e",
+    "v11/test_results.py": "2a9b29afc9f8bdcf26e0d29b29918d1a35d69d6e5fa7feedeacfab16c5c8d7cc",
+    "dashboard/test_live.py": "fd898012daaa2ddc096199d26b5106a6e864c545f51ea754e96c0d1672f07df9",
+    "baseline/test_run_pair.py": "4359b4af050f90ebca1b07e92eaac848aee135ce556a72826ebbd124e44becf1",
+    "baseline/test_udp_sensor.py": "e9e50bda4fb748db68c2ffc940436a5facbf2f0115fe8c03221c9fea3f570a22",
+    "baseline/test_compare.py": "4a0dfde8af5cffcc8e5bfae6f6a44dbaeec6219b6235dd2af981654536a53845",
+    "BENCH.md": "38b78329cf4a181b2fb6b2ce04b45e05a4c989ffc49b601ed7f0547bd755f83e",
+    "v11/results/bench50/metrics.csv": "24efae3e49dde6b21f58a4fd7ac28c099843cf2c9589a66bdbfa7f795380386f",
+    "v11/results/repeats/normal/metrics.csv": "7c93551e0e383829fd69c7ddc75fc13d92b119615abef860eac2bb5a28dfbde5",
+    "v11/results/bench50/image.log": "a97289d6b50033e09e04d89b5e7c6863bfa1f622967ef62c233c6052c4decfb6",
+    "v11/results/bench50/tamper.master.log": "908e3dcb276401bedcccadb186bb1259679bea97831edf56cc258f3d8adad140",
+    "v11/results/repeats/control0/runs.csv": "90fc95da465776adb938767cbb210d71e597c128a3fbf5efb0d22c5e7a6efb9c",
+    "v11/results/repeats/control1/runs.csv": "9a4ccfcec3c8cbf991aa9929c77f6995d246fe98d66e23e44862f257e70da3a7",
+    "v11/results/repeats/control2/runs.csv": "9a4c01b0a7a57f47e093adb9eaf0efb9ac662a0098dcfc97f365a2cbd903be14",
+    "v11/results/repeats/control3/runs.csv": "2fe7389191c72faee4c015a4eac47cf8fa865a530a74a34713be15b1f3ea398e",
+    "v11/results/repeats/control4/runs.csv": "2b81ad546cbebcea3b6ab392f0ec9786f2b0004a85c2b43b1457ac344c786fca",
+    "v11/results/repeats/control5/runs.csv": "adcf3aa304f4db72a95b522166147baa70790fd2b99d7121007ae90b9a8e2529",
+    "v11/results/repeats/control6/runs.csv": "eae71ebd8670382d32d695c07996c8dedb6477627282ba0aa10a6bc2b733421e",
+    "v11/results/repeats/control7/runs.csv": "6b074e6afe9528123451adc1ff80c39dcf5ef75bc1651434211114ae93197e7a",
+    "v11/results/repeats/control8/runs.csv": "c4cba4a7dac3f0f5422085e84a751794dbe00bcb812cabb97d3f90b2a6ded6be",
+    "v11/results/repeats/control9/runs.csv": "ac182f76baab2aa2ed080e85f74d7a91c3c56ef4f1c898dfc682bdc1918e5cf6",
+    "v11/results/final-w4/runs.csv": "0022129e6c2187005e5565b74986df41f94a0f88a0cc6f276d27e4601d138118",
+    "dashboard/captures/20261216-044723-normal-100Hz-w4.csv": "111346578f21bf74ffd7f4cbc37485e995280b582a99dd3c57f0b65373399a8a",
+    "v11/results/bench50/interruption.log": "7347e7b4cd49c0c47d2ae7f6be298118f77ef16a9ac6cae64d697b71ac2dde69",
+    "v11/results/bench50/restart.master.log": "301ac9e37eb73f3c8c28bc173c0f0674a56083d405cb16ca0718e6b2fd89b5ea",
+    "dashboard/captures/20261216-044638-outage-10Hz-w4.csv": "975032bce2d5e9f9b499f69bd274011ef53c1f64a11855bae953f06ed2757cdb",
+    "research/scheduling.md": "79fd07b002a480bd1862491f8c869eed27c35dc3a0acdccab73f3372c216222d",
+    "v11/results/repeats/early/metrics.csv": "42ee40ef768a483ef17fd610ec8c76050a9948db4fde89cf18d5e891b8326b21",
+    "v11/results/bench50/streams.master.log": "c8936cd5e194f36bf6482509e6656914466b7043e0ebd983f0246d643831d993"
+  }
+};
+const $=id=>document.getElementById(id), byId=Object.fromEntries(graph.nodes.map(n=>[n.id,n]));
+const colors={"Overview":"#20465c","Research":"#725798","Firmware":"#2261a0","Tools":"#92601d","Evidence":"#087766","Next steps":"#a84b36"};
+const current=()=>byId[location.hash.slice(1)]||byId.start;
+$("counts").textContent=graph.nodes.length+" topics   /   "+graph.edges.length+" links   /   "+Object.keys(graph.sha256).length+" sources";
+for(const k of Object.keys(colors))$("kind").add(new Option(k,k));
+function list(){
+ const box=$("list");box.replaceChildren();
+ for(const n of graph.nodes){
+ if($("kind").value&&$("kind").value!==n.kind)continue;
+ if(!JSON.stringify(n).toLowerCase().includes($("q").value.trim().toLowerCase()))continue;
+ const a=document.createElement("a");a.href="#"+n.id;a.textContent=n.title;a.className=n===current()?"on":"";box.append(a)}
+ if(!box.children.length)box.textContent="No matches. Try a shorter search."}
+function draw(){
+ const n=current(), edges=graph.edges.filter(e=>[e.source,e.target].includes(n.id));
+ $("title").textContent=n.title;$("note").textContent=n.note;$("tag").textContent=n.kind+"  /  "+n.id;
+ $("copy").textContent="Copy context for AI";$("context").hidden=true;
+ const svg=$("map"),h=Math.max(220,edges.length*78+20),mid=h/2;
+ svg.setAttribute("viewBox","0 0 632 "+h);svg.replaceChildren();
+ function shape(t,props,parent=svg,text=""){
+ const s=document.createElementNS("http://www.w3.org/2000/svg",t);
+ for(const [k,v] of Object.entries(props))s.setAttribute(k,v);s.textContent=text;parent.append(s);return s}
+ function box(x,y,item,root){
+ const c=colors[item.kind],a=shape("a",{href:"#"+item.id});
+ shape("rect",{x,y:y-27,width:202,height:54,rx:10,fill:root?c:"white",stroke:c},a);
+ const text=shape("text",{x:x+101,y:y+5,"text-anchor":"middle"},a,item.title);
+ if(root)text.style.fill="white"}
+ const lines=["Explain this ESP32 topic using the referenced local files. Distinguish measured evidence, model assumptions and open questions.",n.title,n.note];
+ edges.forEach((e,i)=>{
+ const out=e.source===n.id,peer=byId[out?e.target:e.source],y=(h-edges.length*78)/2+i*78+39;
+ shape("path",{d:"M208 "+mid+" C260 "+mid+" 230 "+y+" 282 "+y+" H424",stroke:"#739796",fill:"none","stroke-width":1.5});
+ shape("path",{d:out?"M415 "+(y-5)+" l9 5 -9 5Z":"M293 "+(y-5)+" l-9 5 9 5Z",fill:"#39665f"});
+ shape("text",{x:351,y:y-8,"text-anchor":"middle",class:"edge"},svg,e.relation.replaceAll("_"," "));
+ box(424,y,peer,false);
+ lines.push(byId[e.source].title+" → "+e.relation+" → "+byId[e.target].title+" | "+peer.note+" ["+peer.sources[0].path+"]")});
+ box(6,mid,n,true);
+ $("refs").replaceChildren();
+ for(const r of n.sources){
+ const a=document.createElement("a");a.href="../"+r.path;a.target="_blank";a.rel="noopener";a.textContent=r.path;$("refs").append(a);
+ if(r.symbol){const s=document.createElement("small");s.textContent=r.symbol+" · line "+r.line;$("refs").append(s)}
+ lines.push(r.path+(r.symbol?":"+r.line+" "+r.symbol:""))}
+ $("context").value=lines.join("\n");list()}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("context").value);$("copy").textContent="Copied"}catch{$("context").hidden=false;$("context").select();$("copy").textContent="Select and copy below"}};
+$("q").oninput=list;$("kind").onchange=list;window.onhashchange=draw;draw();
+</script></html>
