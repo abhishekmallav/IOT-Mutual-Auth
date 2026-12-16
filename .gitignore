@@ -1,0 +1,13 @@
+/.vscode/
+/.local/
+/.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+/*/build-*/
+/*/sdkconfig.bench
+/*/sdkconfig.*.old
+/*/managed_components/

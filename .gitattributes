@@ -1,0 +1,3 @@
+# Keep measurements and knowledge graph source hashes byte-stable across clones.
+* -text
+*.bin binary
