@@ -1,0 +1,32 @@
+; A consumer can still hold a stale handle even after queue invalidation.
+; The revision/session/anchor/acquisition tuple is checked at the committed read.
+(set-logic HORN)
+(declare-rel state (Int Int Int Int Int))
+(declare-var s Int)
+(declare-var a Int)
+(declare-var n Int)
+(declare-var q Int)
+(declare-var enabled Int)
+; s = unique configuration/session epoch, a = monotone anchor generation,
+; n = latest acquisition, q = outstanding external handle (1,1,1).
+(declare-rel release (Int Int Int Int))
+(declare-rel stale ())
+(declare-rel good ())
+(declare-rel replaced ())
+(rule (state 1 1 1 1 1))
+(rule (=> (state s a n q 1) (state (+ s 1) 1 1 q 1)))
+(rule (=> (state s a n q 1) (state s (+ a 1) n q 1)))
+(rule (=> (state s a n q 1) (state s a (+ n 1) q 1)))
+(rule (=> (state s a n q 1) (state s a n q 0)))
+(rule (=> (state s a n 1 enabled) (state s a n 0 enabled)))
+(rule (=> (state 1 1 1 1 1) (release 1 1 1 1)))
+(rule (=> (release 1 1 1 1) good))
+(rule (=> (and (state s a n 1 0) (> s 1) (> a 1) (> n 1)) replaced))
+(rule (=> (and (release s a n enabled)
+ (or (= enabled 0) (> s 1) (> a 1) (> n 1))) stale))
+(query good)
+(query replaced)
+(query stale)
+; Mutation: accept a previously admitted handle without rechecking at use.
+(rule (=> (state s a n 1 enabled) (release s a n enabled)))
+(query stale)
