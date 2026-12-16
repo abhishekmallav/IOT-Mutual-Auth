@@ -1,0 +1,621 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (560) wifi:wifi driver task: 3ffc7868, prio:23, stack:6656, core=0
+I (580) wifi:wifi firmware version: 5bb751d
+I (580) wifi:wifi certification version: v7.0
+I (580) wifi:config NVS flash: enabled
+I (580) wifi:config nano formatting: disabled
+I (585) wifi:Init data frame dynamic rx buffer num: 32
+I (589) wifi:Init static rx mgmt buffer num: 5
+I (593) wifi:Init management short buffer num: 32
+I (598) wifi:Init dynamic tx buffer num: 32
+I (602) wifi:Init static rx buffer size: 1600
+I (606) wifi:Init static rx buffer num: 10
+I (610) wifi:Init dynamic rx buffer num: 32
+I (615) wifi_init: rx ba win: 6
+I (616) wifi_init: accept mbox: 6
+I (619) wifi_init: tcpip mbox: 32
+I (622) wifi_init: udp mbox: 6
+I (625) wifi_init: tcp mbox: 6
+I (628) wifi_init: tcp tx win: 5760
+I (631) wifi_init: tcp rx win: 5760
+I (634) wifi_init: tcp mss: 1440
+I (637) wifi_init: WiFi IRAM OP enabled
+I (641) wifi_init: WiFi RX IRAM OP enabled
+I (645) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (730) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (748) wifi:mode : sta ([address])
+I (749) wifi:enable tsf
+I (751) wifi:Set ps type: 0, coexist: 0
+
+I (755) ESPNOW: espnow [version: 2.0] init
+READY,now,sensor,channel=6,setup_us=236532
+START,now,93260245,10,100,76
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,now,93260245,10,76,100,100,0,0,100,0,0,0,0,5630,5214,8597,10479,10933,10000000,199324
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (559) wifi:wifi driver task: 3ffc78ec, prio:23, stack:6656, core=0
+I (579) wifi:wifi firmware version: 5bb751d
+I (579) wifi:wifi certification version: v7.0
+I (579) wifi:config NVS flash: enabled
+I (580) wifi:config nano formatting: disabled
+I (584) wifi:Init data frame dynamic rx buffer num: 32
+I (589) wifi:Init static rx mgmt buffer num: 5
+I (593) wifi:Init management short buffer num: 32
+I (597) wifi:Init dynamic tx buffer num: 32
+I (601) wifi:Init static rx buffer size: 1600
+I (605) wifi:Init static rx buffer num: 10
+I (609) wifi:Init dynamic rx buffer num: 32
+I (614) wifi_init: rx ba win: 6
+I (616) wifi_init: accept mbox: 6
+I (619) wifi_init: tcpip mbox: 32
+I (622) wifi_init: udp mbox: 6
+I (624) wifi_init: tcp mbox: 6
+I (627) wifi_init: tcp tx win: 5760
+I (630) wifi_init: tcp rx win: 5760
+I (634) wifi_init: tcp mss: 1440
+I (637) wifi_init: WiFi IRAM OP enabled
+I (640) wifi_init: WiFi RX IRAM OP enabled
+I (645) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (732) wifi:mode : sta ([address])
+I (733) wifi:enable tsf
+I (735) wifi:Set ps type: 0, coexist: 0
+
+I (739) ESPNOW: espnow [version: 2.0] init
+READY,now,sensor,channel=6,setup_us=220656
+START,now,2560489701,50,100,76
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,now,2560489701,50,76,100,100,0,0,100,0,0,0,0,5412,4807,8797,8932,9462,2000000,199328
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (559) wifi:wifi driver task: 3ffc78ec, prio:23, stack:6656, core=0
+I (579) wifi:wifi firmware version: 5bb751d
+I (579) wifi:wifi certification version: v7.0
+I (579) wifi:config NVS flash: enabled
+I (580) wifi:config nano formatting: disabled
+I (584) wifi:Init data frame dynamic rx buffer num: 32
+I (589) wifi:Init static rx mgmt buffer num: 5
+I (593) wifi:Init management short buffer num: 32
+I (597) wifi:Init dynamic tx buffer num: 32
+I (601) wifi:Init static rx buffer size: 1600
+I (605) wifi:Init static rx buffer num: 10
+I (609) wifi:Init dynamic rx buffer num: 32
+I (614) wifi_init: rx ba win: 6
+I (616) wifi_init: accept mbox: 6
+I (619) wifi_init: tcpip mbox: 32
+I (622) wifi_init: udp mbox: 6
+I (624) wifi_init: tcp mbox: 6
+I (627) wifi_init: tcp tx win: 5760
+I (630) wifi_init: tcp rx win: 5760
+I (634) wifi_init: tcp mss: 1440
+I (637) wifi_init: WiFi IRAM OP enabled
+I (640) wifi_init: WiFi RX IRAM OP enabled
+I (645) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (733) wifi:mode : sta ([address])
+I (733) wifi:enable tsf
+I (736) wifi:Set ps type: 0, coexist: 0
+
+I (739) ESPNOW: espnow [version: 2.0] init
+READY,now,sensor,channel=6,setup_us=220924
+START,now,2547645775,100,100,76
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,now,2547645775,100,76,100,100,0,0,100,0,0,0,0,5102,4485,8470,9416,11593,1000000,199152
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (560) wifi:wifi driver task: 3ffc7c5c, prio:23, stack:6656, core=0
+I (580) wifi:wifi firmware version: 5bb751d
+I (580) wifi:wifi certification version: v7.0
+I (580) wifi:config NVS flash: enabled
+I (581) wifi:config nano formatting: disabled
+I (585) wifi:Init data frame dynamic rx buffer num: 32
+I (590) wifi:Init static rx mgmt buffer num: 5
+I (594) wifi:Init management short buffer num: 32
+I (598) wifi:Init dynamic tx buffer num: 32
+I (602) wifi:Init static rx buffer size: 1600
+I (606) wifi:Init static rx buffer num: 10
+I (610) wifi:Init dynamic rx buffer num: 32
+I (615) wifi_init: rx ba win: 6
+I (617) wifi_init: accept mbox: 6
+I (620) wifi_init: tcpip mbox: 32
+I (623) wifi_init: udp mbox: 6
+I (625) wifi_init: tcp mbox: 6
+I (628) wifi_init: tcp tx win: 5760
+I (631) wifi_init: tcp rx win: 5760
+I (635) wifi_init: tcp mss: 1440
+I (638) wifi_init: WiFi IRAM OP enabled
+I (641) wifi_init: WiFi RX IRAM OP enabled
+I (647) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (734) wifi:mode : sta ([address])
+I (735) wifi:enable tsf
+I (738) wifi:Set ps type: 0, coexist: 0
+
+I (1019) wifi:new:<6,1>, old:<1,0>, ap:<255,255>, sta:<6,1>, prof:1, snd_ch_cfg:0x0
+I (1021) wifi:state: init -> auth (0xb0)
+I (1028) wifi:state: auth -> assoc (0x0)
+I (1043) wifi:state: assoc -> run (0x10)
+I (1073) wifi:connected with IOT-Auth-LAB, aid = 1, channel 6, 40U, bssid = [address]
+I (1074) wifi:security: WPA2-PSK, phy: bgn, rssi: -51, cipher(pairwise:CCMP, group:CCMP), pmf:1
+I (1079) wifi:pm start, type: 0
+
+I (1082) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (1091) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (2126) esp_netif_handlers: sta ip: 192.168.4.2, mask: 255.255.255.0, gw: 192.168.4.1
+READY,udp,sensor,channel=6,setup_us=1610135
+START,udp,4233511961,10,100,76
+I (2248) wifi:<ba-add>idx:0 (ifx:0, [address]), tid:0, ssn:0, winSize:64
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,udp,4233511961,10,76,100,100,0,0,100,0,0,0,0,8855,8040,13727,15702,36501,10000000,189708
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (560) wifi:wifi driver task: 3ffc7c5c, prio:23, stack:6656, core=0
+I (580) wifi:wifi firmware version: 5bb751d
+I (580) wifi:wifi certification version: v7.0
+I (580) wifi:config NVS flash: enabled
+I (581) wifi:config nano formatting: disabled
+I (585) wifi:Init data frame dynamic rx buffer num: 32
+I (590) wifi:Init static rx mgmt buffer num: 5
+I (594) wifi:Init management short buffer num: 32
+I (598) wifi:Init dynamic tx buffer num: 32
+I (602) wifi:Init static rx buffer size: 1600
+I (606) wifi:Init static rx buffer num: 10
+I (610) wifi:Init dynamic rx buffer num: 32
+I (615) wifi_init: rx ba win: 6
+I (617) wifi_init: accept mbox: 6
+I (620) wifi_init: tcpip mbox: 32
+I (623) wifi_init: udp mbox: 6
+I (625) wifi_init: tcp mbox: 6
+I (628) wifi_init: tcp tx win: 5760
+I (631) wifi_init: tcp rx win: 5760
+I (635) wifi_init: tcp mss: 1440
+I (638) wifi_init: WiFi IRAM OP enabled
+I (641) wifi_init: WiFi RX IRAM OP enabled
+I (647) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (733) wifi:mode : sta ([address])
+I (734) wifi:enable tsf
+I (737) wifi:Set ps type: 0, coexist: 0
+
+I (1017) wifi:new:<6,1>, old:<1,0>, ap:<255,255>, sta:<6,1>, prof:1, snd_ch_cfg:0x0
+I (1019) wifi:state: init -> auth (0xb0)
+I (1024) wifi:state: auth -> assoc (0x0)
+I (1034) wifi:Association refused temporarily time 1500, comeback time 1600 (TUs)
+I (2673) wifi:state: assoc -> assoc (0x0)
+I (2685) wifi:state: assoc -> run (0x10)
+I (2715) wifi:connected with IOT-Auth-LAB, aid = 1, channel 6, 40U, bssid = [address]
+I (2716) wifi:security: WPA2-PSK, phy: bgn, rssi: -50, cipher(pairwise:CCMP, group:CCMP), pmf:1
+I (2722) wifi:pm start, type: 0
+
+I (2725) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2793) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (3756) esp_netif_handlers: sta ip: 192.168.4.2, mask: 255.255.255.0, gw: 192.168.4.1
+READY,udp,sensor,channel=6,setup_us=3240143
+START,udp,3955530493,50,100,76
+I (3879) wifi:<ba-add>idx:0 (ifx:0, [address]), tid:0, ssn:0, winSize:64
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,udp,3955530493,50,76,100,100,0,0,100,0,0,0,0,8682,7687,14150,18267,38047,2000000,189712
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
+I (560) wifi:wifi driver task: 3ffc7c5c, prio:23, stack:6656, core=0
+I (580) wifi:wifi firmware version: 5bb751d
+I (580) wifi:wifi certification version: v7.0
+I (580) wifi:config NVS flash: enabled
+I (581) wifi:config nano formatting: disabled
+I (585) wifi:Init data frame dynamic rx buffer num: 32
+I (590) wifi:Init static rx mgmt buffer num: 5
+I (594) wifi:Init management short buffer num: 32
+I (598) wifi:Init dynamic tx buffer num: 32
+I (602) wifi:Init static rx buffer size: 1600
+I (606) wifi:Init static rx buffer num: 10
+I (610) wifi:Init dynamic rx buffer num: 32
+I (615) wifi_init: rx ba win: 6
+I (617) wifi_init: accept mbox: 6
+I (620) wifi_init: tcpip mbox: 32
+I (623) wifi_init: udp mbox: 6
+I (625) wifi_init: tcp mbox: 6
+I (628) wifi_init: tcp tx win: 5760
+I (631) wifi_init: tcp rx win: 5760
+I (635) wifi_init: tcp mss: 1440
+I (638) wifi_init: WiFi IRAM OP enabled
+I (641) wifi_init: WiFi RX IRAM OP enabled
+I (647) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (734) wifi:mode : sta ([address])
+I (735) wifi:enable tsf
+I (738) wifi:Set ps type: 0, coexist: 0
+
+I (1017) wifi:new:<6,1>, old:<1,0>, ap:<255,255>, sta:<6,1>, prof:1, snd_ch_cfg:0x0
+I (1019) wifi:state: init -> auth (0xb0)
+I (1023) wifi:state: auth -> assoc (0x0)
+I (1033) wifi:Association refused temporarily time 1500, comeback time 1600 (TUs)
+I (2672) wifi:state: assoc -> assoc (0x0)
+I (2684) wifi:state: assoc -> run (0x10)
+I (2717) wifi:connected with IOT-Auth-LAB, aid = 1, channel 6, 40U, bssid = [address]
+I (2718) wifi:security: WPA2-PSK, phy: bgn, rssi: -50, cipher(pairwise:CCMP, group:CCMP), pmf:1
+I (2723) wifi:pm start, type: 0
+
+I (2726) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2813) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (3760) esp_netif_handlers: sta ip: 192.168.4.2, mask: 255.255.255.0, gw: 192.168.4.1
+READY,udp,sensor,channel=6,setup_us=3244107
+START,udp,55580741,100,100,76
+I (3876) wifi:<ba-add>idx:0 (ifx:0, [address]), tid:0, ssn:0, winSize:64
+kind,transport,run,hz,bytes,planned,submitted,missed,send_errors,echoes,duplicates,invalid,queue_drops,mac_fail,mean_us,p50_us,p95_us,p99_us,max_us,window_us,min_heap
+SENSOR,udp,55580741,100,76,100,100,0,0,100,0,0,0,0,9063,7401,16477,32531,32937,1000000,189704
+DONE,reset_before_next_run
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 16 2026 03:17:22
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 4MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1b61ch (112156) map
+I (117) esp_image: segment 1: paddr=0002b644 vaddr=3ffb0000 size=04638h ( 17976) load
+I (125) esp_image: segment 2: paddr=0002fc84 vaddr=40080000 size=00394h (   916) load
+I (125) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=8f21ch (586268) map
+I (338) esp_image: segment 4: paddr=000bf244 vaddr=40080394 size=15314h ( 86804) load
+I (374) esp_image: segment 5: paddr=000d4560 vaddr=50000000 size=00028h (    40) load
+I (385) boot: Loaded app from partition at offset 0x10000
+I (391) cpu_start: Multicore app
+I (399) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (399) cpu_start: Pro cpu start user code
+I (399) cpu_start: cpu freq: 160000000 Hz
+I (401) app_init: Application information:
+I (405) app_init: Project name:     iot_baseline
+I (409) app_init: App version:      1
+I (413) app_init: Compile time:     Dec 16 2026 03:19:49
+I (418) app_init: ELF file SHA256:  21519dd27...
+I (422) app_init: ESP-IDF:          v6.1.1
+I (426) efuse_init: Min chip rev:     v0.0
+I (430) efuse_init: Max chip rev:     v3.99
+I (434) efuse_init: Chip rev:         v3.1
+I (438) heap_init: Initializing. RAM available for dynamic allocation:
+I (444) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (449) heap_init: At 3FFBC8E8 len 00023718 (141 KiB): DRAM
+I (454) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (460) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (465) heap_init: At 400956A8 len 0000A958 (42 KiB): IRAM
+I (472) spi_flash: detected chip: generic
+I (474) spi_flash: flash io: dio
+I (479) main_task: Started on CPU0
+I (480) main_task: Calling app_main()
+BASELINE_SELFTEST_PASS
+ESP-NOW MAC [address]
+Enter master now | master udp PASSWORD | sensor now MAC HZ COUNT BYTES | sensor udp PASSWORD HZ COUNT BYTES
