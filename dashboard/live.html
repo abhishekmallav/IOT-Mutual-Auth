@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live telemetry | ESP32 lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#132d46;font:16px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#132d46;color:white}header div,main{width:min(1190px,94%);margin:auto}header div,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header div{padding:16px 0}header b{font-size:20px}a{color:#bfece5}main{padding:20px 0 40px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:6px 0}h2{font-size:19px;margin:0 0 8px}p{margin:4px 0 12px}small,.sub{color:#49647a;font-size:14px}
+button,select{font:inherit;border:1px solid #b3c8d3;padding:7px 13px;color:inherit;border-radius:6px;background:white;cursor:pointer}
+button:hover,select:hover{background:#e4f4f5}:focus-visible{outline:3px solid #c66b12;outline-offset:3px}
+button[aria-pressed=true]{background:#005f59;color:white;border-color:#005f59}
+nav{justify-content:start;margin:16px 0}#link{font-weight:600;color:#00796c}#link.off,.off{color:#a24812}
+#grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr);gap:16px}
+section{background:white;border:1px solid #d1dfe6;border-radius:9px;padding:20px;margin:0 0 16px;min-width:0}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #dce6ed;margin:16px 0;padding:12px 0}
+.flow div+div{padding-left:15px;border-left:1px solid #dce6ed}.flow b{display:block;font-size:clamp(23px,3.4vw,36px);line-height:1.25}.flow div{font-size:14px}
+svg{display:block;width:100%;height:auto;margin:12px 0 4px}#value{font-size:26px;color:#006459}#events{max-height:180px;overflow:auto}
+dl{margin:0}dt,dd{padding:6px 0;border-bottom:1px solid #e0e9ef}dt{float:left;clear:left}dd{margin:0;text-align:right;font-weight:600}
+#events p{font-size:14px;margin:4px 0}#events p:first-child{font-weight:600}#notice{min-height:23px}#stamp{margin-left:auto}
+@media(max-width:800px){#grid{grid-template-columns:1fr}section{padding:14px}.flow div+div{padding-left:7px}#stamp{margin-left:0}button,select{font-size:14px}}
+</style>
+<header><div><b>ESP32 telemetry lab</b><a href="/archive" target="_blank" rel="noopener">Recorded trials ↗</a></div></header>
+<main><div class="row"><div><h1>Live readings</h1><div id="config" class="sub">Waiting for the local collector</div></div>
+<div class="row"><button id="pause">Pause view</button><button id="save">Save snapshot</button></div></div>
+<nav id="nodes" aria-label="Sensor selection"></nav>
+<div id="grid"><div><section><div class="row"><div><h2 id="route">Sensor to master</h2><span id="link" role="status">Connecting…</span></div>
+<div><small>Latest released counter</small><div id="value">—</div></div></div>
+<div class="flow"><div>Sensor sent<b id="sent">—</b></div><div>Master released<b id="released">—</b></div><div>Replies matched<b id="answers">—</b></div></div>
+<div class="row"><label>Plot <select id="metric"><option value="rate">Releases per second</option><option value="age">Age bound in ms</option></select></label>
+<label>History <select id="span"><option>30</option><option>15</option><option>10</option></select> s</label></div>
+<svg viewBox="0 0 660 236" role="img" aria-label="Recent master telemetry" id="plot"></svg>
+<div class="sub" id="notice"></div></section>
+<section><h2>Session events</h2><div id="events"></div></section></div>
+<div><section><h2>Master checks</h2><dl id="checks"></dl><p class="sub">A failed check alone cannot identify an attacker. Counters reset with each new session.</p></section>
+<section><h2>Timing and delivery</h2><dl id="timing"></dl><p class="sub">Sensor and master report separately every 250 ms. A reply may still be in flight.</p></section></div></div>
+<p class="sub">The sensor sends a synthetic counter. The graph shows sampled device reports. A recent release is evidence of activity, not a guarantee that a device is still online.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let snapshot=null,chosen=1,paused=false,offline=false;
+const fmt=n=>n==null?"—":n.toLocaleString("en-US");
+const ms=n=>n?(n/1000).toFixed(2)+" ms":"—";
+function table(el,rows){$(el).replaceChildren();for(let [k,v] of rows){
+let a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;$(el).append(a,b)}}
+function graph(node){
+let age=$("metric").value==="age",span=+$("span").value,end=snapshot.seconds;
+let series=[],hist=node.history;
+for(let i=0,j=0;i<hist.length;i++){
+let [t,n,b]=hist[i];while(j<i-1&&hist[j+1][0]<=t-1)j++;
+if(t<end-span||!n)continue;
+if(age)series.push([t,b/1000]);
+else if(t-hist[j][0]>=.75)series.push([t,(n-hist[j][1])/(t-hist[j][0])])}
+let goal=age?34:snapshot.hz,max=Math.max(goal,...series.map(p=>p[1]))*1.13;
+let y=v=>202-185*v/max,x=t=>45+598*(1+(t-end)/span);
+let svg="";
+for(let i=0;i<=4;i++){let v=max*i/4;svg+='<path d="M45 '+y(v)+' H643" stroke="#dde8ee"/><text x="38" text-anchor="end" y="'+(y(v)+5)+'">'+(+v.toFixed(1))+'</text>'}
+svg+='<path d="M45 '+y(goal)+' H643" stroke="#b56012" stroke-width="2" stroke-dasharray="6 5"/>';
+for(let i=0;i<=3;i++)svg+='<text x="'+(45+i*598/3)+'" text-anchor="middle" y="225">'+(i===3?"Now":"−"+Math.round(span*(3-i)/3)+"s")+'</text>';
+let path=series.map(([t,v],i)=>(i&&t-series[i-1][0]<.8?"L":"M")+x(t)+","+y(v)).join(" ");
+$("plot").innerHTML='<g font-size="14" fill="#49647a">'+svg+'</g><path fill="none" stroke="#00796c" stroke-width="3" d="'+path+'"/>';
+$("notice").textContent=series.length?(age?"Dashed line = 34 ms release limit. Last released age bound in each report.":"Dashed line = "+goal+" Hz target. Rate uses about one second of master counts."):"Waiting for enough authenticated data to plot.";
+}
+function paint(){
+if(!snapshot)return;
+let d=snapshot,n=d.nodes.find(n=>n.id===chosen),m=n.master,s=n.sensor;
+$("config").textContent=d.nodes.filter(n=>n.recent).length+" of "+d.nodes.length+" sensors recently active · "+d.hz+" Hz each · "+d.window+" pending receipt slots · "+d.mode+" mode";
+if(!$("nodes").children.length)for(let r of d.nodes){
+let b=document.createElement("button");b.textContent="Sensor "+r.id+" · "+r.port;b.onclick=()=>{chosen=r.id;paint()};b.dataset.id=r.id;$("nodes").append(b)}
+for(let b of $("nodes").children)b.setAttribute("aria-pressed",+b.dataset.id===chosen);
+$("route").textContent=n.port+" → Master "+d.master;
+$("link").textContent=paused?"Display paused":offline?"Collector unavailable":d.errors.length?"USB disconnected · "+d.errors.join(", "):n.recent?"Receiving · session "+m.epoch:s.phase==="Recovering"?"Recovering":m.lag>2?"No recent master report":m.phase==="Active"?"Awaiting new readings":m.phase||"Enrolling";
+$("link").className=n.recent&&!offline&&!paused&&!d.errors.length?"":"off";
+for(let k of ["sent","answers","released"])$(k).textContent=fmt(k==="released"?m[k]:s[k]);
+$("value").textContent=n.recent&&!offline&&m.released?fmt(m.value):"—";
+table("checks",[["Authenticated records",fmt(m.authenticated)],["Admitted readings",fmt(m.admitted)],["Invalid tags",fmt(m.bad_tag)],["Replay rejects",fmt(m.replay)],["Too old",fmt(m.late)],["Timing uncertain",fmt(m.uncertain)],["Malformed",fmt(m.malformed)],["Queue overflows",fmt(m.overflow)]]);
+table("timing",[["Last age bound",ms(m.age_us)],["Mean matched RTT",ms(s.mean_us)],["Renewals",fmt(m.renewals)],["Sensor misses",fmt(s.misses)],["Master report age",m.lag.toFixed(2)+" s"],["Collector uptime",d.seconds.toFixed(1)+" s"]]);
+$("events").replaceChildren(...d.events.map(e=>{let p=document.createElement("p");p.textContent=e;return p}));
+graph(n)}
+async function tick(){try{
+let r=await fetch("/data",{cache:"no-store",signal:AbortSignal.timeout(2000)});if(!r.ok)throw Error();
+let d=await r.json();if(!paused){snapshot=d;offline=false;paint()}
+}catch(e){offline=true;$("link").textContent="Collector unavailable · last snapshot";$("link").className="off";$("value").textContent="—"}
+setTimeout(tick,250)}
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume view":"Pause view";paint()};
+$("metric").onchange=$("span").onchange=paint;
+$("save").onclick=()=>{if(!snapshot)return;let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"}));a.download="esp32-live.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+tick();
+</script></html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 telemetry lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#132d46;font:16px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#132d46;color:white}main,header>div{width:min(1250px,94%);margin:auto}header>div,.row,nav,.key{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header>div,.row{justify-content:space-between}header>div{padding:15px 0}header b{font-size:20px}header span{color:#bbe6e6}main{padding:20px 0 50px}
+h1{font-size:clamp(29px,4vw,42px);letter-spacing:-1px;line-height:1.1;margin:10px 0}h2{font-size:20px;margin:0}p{margin:6px 0 14px;max-width:78ch}small,.muted,summary{font-size:14px;color:#476075}button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #b3c8d3;padding:7px 12px;border-radius:5px}button:hover,select:hover{background:#e4f4f5}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ce6b11;outline-offset:2px}
+nav{gap:0;border-bottom:1px solid #acbfc9;margin:12px 0 20px}nav button{border:none;background:none;border-bottom:4px solid transparent;border-radius:0;padding:10px 15px}nav button[aria-pressed=true]{border-color:#00796c;color:#006459;font-weight:700}label{font-size:14px}select{margin-left:6px;max-width:210px}section,aside{background:white;border:1px solid #d1dfe6;border-radius:9px;min-width:0}
+.panel{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:18px;margin:15px 0}.pad,aside{padding:20px}.key{gap:14px;font-size:13px;margin:10px 0}.key i{display:inline-block;width:10px;height:10px;margin-right:6px}#trials{max-height:530px;overflow:auto;scrollbar-gutter:stable}
+.trial{width:100%;border:none;border-top:1px solid #d7e2eb;border-radius:0;padding:13px 14px;text-align:left;display:grid;grid-template-columns:32% 1fr 21%;align-items:center;gap:8px;font-size:14px}
+.trial[aria-pressed=true]{background:#e3f3f2;box-shadow:inset 4px 0 #00796c}.trial:focus-visible{outline-offset:-3px}.trial span{overflow-wrap:anywhere}.trial small{display:block;font-size:12px}.track{height:14px;display:flex;background:repeating-linear-gradient(120deg,#d8e3e9 0 4px,#edf3f6 4px 7px);border-radius:2px;overflow:hidden}.ok{background:#00796c}.miss{background:#d98429}.na{background:#d8e3e9}.warn{color:#9b4613}.end{text-align:right}#detail{font-size:15px}.flow{margin:16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:#edf3f6;border-radius:6px;padding:12px 0}.flow b{font-size:25px;display:block}.flow span+span{border-left:1px solid #c5d5de}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 3px;text-align:right;border-bottom:1px solid #dbe5eb}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}summary{cursor:pointer;padding:10px 0;font-weight:600}#source{overflow-wrap:anywhere}#notes{margin:12px 0}.notes{padding:0 18px}.notes li{margin:6px 0}.key i{border-radius:2px}#empty{padding:20px}
+@media(max-width:850px){.panel{grid-template-columns:1fr}#trials{max-height:355px}.pad,aside{padding:14px}.trial{padding:10px;grid-template-columns:34% 1fr 23%}nav button{padding:9px 8px;font-size:14px}header>div{gap:3px}.row{gap:8px}select{max-width:160px}}
+</style>
+<header><div><b>ESP32 telemetry lab</b><span>Recorded trials · 1 master and 1 sensor</span></div></header>
+<main><div class="row"><div><h1>Where did the readings go?</h1><p class="muted">ESP32-CAM sensor to ESP32 master on channel 6. This view has no live connection to the boards.</p></div><button id="save">Export filtered CSV</button></div>
+<nav aria-label="Trial group"></nav>
+<div class="row"><div><label>Dataset <select id="set"></select></label> <label>Rate <select id="rate"></select></label></div><b id="total"></b></div>
+<div class="panel">
+<section><div class="pad"><h2 id="heading"></h2><div class="key"><span><i class="ok"></i>Reply matched</span><span><i class="miss"></i>Sent without match</span><span><i class="na"></i>Unsent slots</span></div><small id="tip"></small></div><div id="trials"></div></section>
+<aside id="detail" aria-live="polite"></aside></div>
+<section class="notes"><details><summary>Capture gaps and excluded files</summary><ul id="notes"></ul></details>
+<details><summary>How to read these measurements</summary><p>Each bar spans the planned slots. The master can release a reading even if its receipt reaches the sensor too late. Missing replies do not identify an attack. An early stop leaves unsent slots. Wrong-pin trials should stop before any data is sent.</p><p>Protocol v1.1 times include receipt verification. Baseline echo times end at the radio callback or socket receive. Times cover matched replies only. The 34 ms freshness limit and 10 ms reply interval at 100 Hz serve different purposes.</p><p>Each trial uses one pair. Instrumented trials include mean scheduled CPU across both cores. Power and physical sample age remain unmeasured. Four labels share one sensor. The counters below show only what each firmware recorded. Times ending in _us are microseconds. Heap values are bytes.</p></details></section></main>
+<script>
+const [data,notes]=__RESULTS__;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"—").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const ms=n=>+n?(n/1000).toFixed(3)+" ms":"—";
+const groups=["Rate trials","Controls","Baselines"];
+let group=groups[0],shown=[];
+function label(r){
+if(r.test==="normal"&&r.s.window)return "Window "+r.s.window;
+if(r.test==="Rotating code"){
+const archived={security:60,negative01:60,rollover02:60,ahead01:60,behind01:60,"control-10s":10,"control-10s-wrong":10};
+const interval=r.s.otp_period_s||archived[r.name];
+return interval?"Code · "+interval+" s":"Rotating code"}
+return ({bad_sensor:"Wrong sensor pin",bad_master:"Wrong master pin",reject_image:"Mismatched sensor image",loss:"Lost confirmation",tamper:"Tag and replay",normal:"v1.1",early:"400 ms renewal horizon",streams:"Four source labels",slow1:"−1,000 ppm",fast1:"+1,000 ppm",slow50:"−50,000 ppm",fast50:"+50,000 ppm",restart:"Paired USB restart"})[r.test]||r.test}
+function detail(r){
+const {s,m}=r,v=!!s.role;
+const metric=(k,x)=>"<tr><td>"+esc(k)+"</td><td>"+esc(x)+"</td></tr>";
+let info=v?[
+["Sensor activation",ms(s.active_us)],["Master authenticated records",m.authenticated],["Master admissions",m.admitted],["Invalid tags",m.bad_tag],["Replays",m.replay],["Too old / uncertain",m.late+" / "+m.uncertain],["Master renewals",m.renewals],["Largest age bound",ms(m.max_age_us)]
+]:[["Master code rejects",m.rejects],["Adjacent codes accepted",m.adjacent],["Payload size",s.bytes+" B"]];
+if(m.duration_us!==undefined){
+info.push(["Release rate (first to last)",(m.hz_observed||"—")+" Hz"],
+["Verified samples / sent",r.sent?(100*m.received/r.sent).toFixed(2)+"%":"—"],
+["Mean CPU %, master / sensor",(m.cpu_avg||"—")+" / "+(s.cpu_avg||"—")],
+["Min free heap B, master / sensor",m.min_heap+" / "+s.min_heap],
+["Min main stack B, master / sensor",m.stack_min+" / "+s.stack_min],
+["Both directions, application bytes",Number(m.tx_bytes)+Number(s.tx_bytes)]);
+if(r.test==="streams")info.push(["Releases by label (one peer)",[m.stream0,m.stream1,m.stream2,m.stream3].join(" / ")]);
+}
+let keys=[...new Set([...Object.keys(m),...Object.keys(s)])];
+let issue=r.status==="Incomplete"?"Stopped early. Matched latency excludes timeouts.":r.status==="No session"?"No activation recorded. Check the proof-failure line in the log.":r.status==="No echo"?"No application reply. Only explicit verification failures count as rejects.":"";
+$("detail").innerHTML="<h2>"+esc(label(r))+" · "+r.hz+" Hz</h2><small>"+esc(r.name)+" / "+esc(r.status)+"</small><div class=flow>"+[["Sent",r.sent],[v?"Released":"Received",r.received],["Matched",r.replies]].map(([k,x])=>"<span><b>"+esc(x)+"</b>"+k+"</span>").join("")+"</div><p class=warn>"+issue+"</p><table>"+[["Planned slots",r.planned],["Replies per submission",r.sent?(100*r.replies/r.sent).toFixed(1)+"%":"—"],["Mean round trip",ms(s.mean_us)],["95th percentile",ms(s.p95_us)],...info].map(a=>metric(...a)).join("")+"</table><details><summary>All recorded fields</summary><table><tr><th>Field</th><th>Master</th><th>Sensor</th></tr>"+keys.map(k=>"<tr><td>"+esc(k)+"</td><td>"+esc(m[k])+"</td><td>"+esc(s[k])+"</td></tr>").join("")+"</table></details><small id=source>"+esc(r.source)+"</small>";
+}
+function render(){
+shown=data.filter(r=>r.group===group&&(!$("set").value||r.name===$("set").value)&&(!$("rate").value||r.hz==+$("rate").value));
+$("total").textContent=shown.length+" trials";
+$("save").disabled=!shown.length;
+$("trials").innerHTML="";$("detail").textContent="No matching trials. Clear a filter.";
+shown.forEach((r,i)=>{
+let b=document.createElement("button");b.className="trial";
+let pct=x=>100*x/r.planned+"%";
+b.innerHTML="<span><b>"+esc(label(r))+" · "+r.hz+" Hz</b><small>"+esc(r.name)+(r.s.run?" / "+esc(r.s.run):"")+"</small></span><span class=track><span class=ok style='width:"+pct(r.replies)+"'></span><span class=miss style='width:"+pct(r.sent-r.replies)+"'></span></span><span class=end><b>"+r.replies+" / "+r.planned+"</b><small class='"+(r.status==="Incomplete"?"warn":"")+"'>"+esc(r.status)+"</small></span>";
+b.onclick=()=>{document.querySelectorAll(".trial").forEach(t=>t.setAttribute("aria-pressed",t===b));detail(r)};
+$("trials").append(b);if(!i)b.click()});
+$("trials").scrollTop=0;
+}
+function choose(g){
+group=g;let items=data.filter(r=>r.group===g);
+document.querySelectorAll("nav button").forEach(t=>t.setAttribute("aria-pressed",t.textContent===g));
+for(let [id,key] of [["set","name"],["rate","hz"]]){
+let v=[...new Set(items.map(r=>r[key]))];if(id==="rate")v.sort((a,b)=>a-b);
+$(id).replaceChildren(new Option("All",""),...v.map(x=>new Option(String(x),x)));$(id).onchange=render}
+$("heading").textContent=g==="Baselines"?"Echoes per planned transmission":g==="Controls"?"Control outcomes":"Receipts per planned reading";
+$("tip").textContent=g==="Controls"?"Select a test to inspect rejections. Wrong keys should prevent delivery.":"Select a row to compare the master and sensor counters.";
+render()}
+groups.forEach(g=>{let b=document.createElement("button");b.textContent=g;b.onclick=()=>choose(g);document.querySelector("nav").append(b)});
+$("notes").innerHTML=notes.map(n=>"<li>"+esc(n)+"</li>").join("")||"<li>No capture gaps detected.</li>";
+$("save").onclick=()=>{
+const flat=shown.map(({m,s,...rest})=>{for(let [role,obj] of [["master",m],["sensor",s]])for(let k in obj)rest[role+"_"+k]=obj[k];return rest});
+const cols=[...new Set(flat.flatMap(Object.keys))];
+const quote=x=>'"'+String(x??"").replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+const csv=[cols,...flat.map(r=>cols.map(k=>r[k]))].map(row=>row.map(quote).join(",")).join("\r\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="esp32-trials.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+choose(group);
+</script></html>
