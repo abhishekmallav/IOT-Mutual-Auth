@@ -1,0 +1,5 @@
+test,hz,count,role,ok,authenticated,admitted,released,late,uncertain,denied,stale,bad_tag,replay,malformed,renewals,retries,misses,submitted,answers,failed_tx,verify_us,max_age_us,mean_us,p95_us,overflow,unknown,mac_fail,min_heap,session_us,active_us
+normal,10,100,master,1,131,100,100,0,0,0,0,0,0,0,14,2,0,0,0,0,93752,14968,0,0,0,0,0,178184,2827114,2854396
+normal,10,100,sensor,1,116,100,0,0,0,0,0,0,0,0,14,4,0,100,100,0,86611,0,9137,12085,0,0,0,178108,3049520,3068215
+normal,50,100,master,1,107,100,100,0,0,0,0,0,0,0,2,2,0,0,0,0,79060,18703,0,0,0,0,0,178184,2841385,2876390
+normal,50,100,sensor,1,104,100,0,0,0,0,0,0,0,0,2,4,0,100,100,0,77610,0,9066,13093,0,0,0,178108,3064133,3089123

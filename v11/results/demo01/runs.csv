@@ -1,0 +1,3 @@
+test,hz,count,role,ok,authenticated,admitted,released,late,uncertain,denied,stale,bad_tag,replay,malformed,renewals,retries,misses,submitted,answers,failed_tx,verify_us,max_age_us,mean_us,p95_us,overflow,unknown,mac_fail,min_heap,session_us,active_us
+normal,10,100,master,1,131,100,100,0,0,0,0,0,0,0,14,2,0,0,0,0,92961,16074,0,0,0,0,0,178184,2838881,2871667
+normal,10,100,sensor,1,116,100,0,0,0,0,0,0,0,0,14,4,0,100,100,0,86567,0,8979,12273,0,0,0,178108,3064851,3085730

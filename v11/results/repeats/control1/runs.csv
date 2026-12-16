@@ -1,0 +1,3 @@
+test,hz,count,role,ok,authenticated,admitted,released,late,uncertain,denied,stale,bad_tag,replay,malformed,renewals,retries,misses,submitted,answers,failed_tx,verify_us,max_age_us,mean_us,p95_us,overflow,unknown,mac_fail,min_heap,session_us,active_us,window
+tamper,50,50,master,1,55,50,50,0,0,0,0,1,1,0,1,2,0,0,0,0,38538,21656,0,0,0,0,0,174404,2729826,2764611,4
+tamper,50,50,sensor,1,53,50,0,0,0,0,0,0,0,0,1,3,0,50,50,0,38663,0,9740,14588,0,0,0,174460,2923785,2949240,4
